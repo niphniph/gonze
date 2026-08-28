@@ -69,7 +69,7 @@ export async function onRequest(context) {
 
     // 4. Send email again
     const appUrl = env.APP_URL || "https://nine13.site";
-    const verificationLink = `${appUrl}/tracker/verify?token=${token}`;
+    const verificationLink = `${appUrl}/mariamtakaishvili/verify?token=${token}`;
 
     const emailHtml = `
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 12px;">

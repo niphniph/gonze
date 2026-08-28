@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 function moveFolder(folderName) {
-    const src = path.join(__dirname, 'dist', 'tracker', folderName);
+    const src = path.join(__dirname, 'dist', 'mariamtakaishvili', folderName);
     const dest = path.join(__dirname, 'dist', folderName);
 
     if (fs.existsSync(src)) {
@@ -12,12 +12,12 @@ function moveFolder(folderName) {
         fs.renameSync(src, dest);
         console.log(`Successfully moved ${folderName} to dist/${folderName} for root subpath hosting!`);
     } else {
-        console.warn(`Warning: dist/tracker/${folderName} not found`);
+        console.warn(`Warning: dist/mariamtakaishvili/${folderName} not found`);
     }
 }
 
 function copyFile(fileName) {
-    const src = path.join(__dirname, 'dist', 'tracker', fileName);
+    const src = path.join(__dirname, 'dist', 'mariamtakaishvili', fileName);
     const dest = path.join(__dirname, 'dist', fileName);
 
     if (fs.existsSync(src)) {
@@ -27,12 +27,12 @@ function copyFile(fileName) {
         fs.copyFileSync(src, dest);
         console.log(`Successfully copied ${fileName} to dist/${fileName} for root hosting!`);
     } else {
-        console.warn(`Warning: dist/tracker/${fileName} not found`);
+        console.warn(`Warning: dist/mariamtakaishvili/${fileName} not found`);
     }
 }
 
 function moveFile(fileName) {
-    const src = path.join(__dirname, 'dist', 'tracker', fileName);
+    const src = path.join(__dirname, 'dist', 'mariamtakaishvili', fileName);
     const dest = path.join(__dirname, 'dist', fileName);
 
     if (fs.existsSync(src)) {
@@ -42,7 +42,7 @@ function moveFile(fileName) {
         fs.renameSync(src, dest);
         console.log(`Successfully moved ${fileName} to dist/${fileName} for root hosting!`);
     } else {
-        console.warn(`Warning: dist/tracker/${fileName} not found`);
+        console.warn(`Warning: dist/mariamtakaishvili/${fileName} not found`);
     }
 }
 

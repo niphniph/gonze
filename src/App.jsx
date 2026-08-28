@@ -15,7 +15,7 @@ export default function App() {
   };
 
   return (
-    <BrowserRouter basename="/tracker">
+    <BrowserRouter basename="/mariamtakaishvili">
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage onLoginSuccess={handleLoginSuccess} />} />

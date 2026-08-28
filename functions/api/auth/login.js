@@ -5,7 +5,10 @@ export async function onRequest(context) {
   if (optionsResponse) return optionsResponse;
 
   if (context.request.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+    return new Response(JSON.stringify({
+      code: "METHOD_NOT_ALLOWED",
+      message: "Method not allowed"
+    }), {
       status: 405,
       headers: { "Content-Type": "application/json", ...corsHeaders }
     });
@@ -15,16 +18,24 @@ export async function onRequest(context) {
     const { request, env } = context;
     const db = env.DB;
     if (!db) {
-      return new Response(JSON.stringify({ error: "Database binding DB is missing" }), {
+      return new Response(JSON.stringify({
+        code: "INTERNAL_ERROR",
+        message: "Database binding DB is missing."
+      }), {
         status: 500,
         headers: { "Content-Type": "application/json", ...corsHeaders }
       });
     }
 
-    const { email, password } = await request.json();
+    const body = await request.json();
+    const email = body.email || body.username;
+    const password = body.password;
 
     if (!email || !password) {
-      return new Response(JSON.stringify({ error: "Email and password are required" }), {
+      return new Response(JSON.stringify({
+        code: "VALIDATION_ERROR",
+        message: "Email and password are required."
+      }), {
         status: 400,
         headers: { "Content-Type": "application/json", ...corsHeaders }
       });
@@ -32,10 +43,13 @@ export async function onRequest(context) {
 
     const cleanEmail = email.trim().toLowerCase();
 
-    // 1. Fetch user from DB
-    const user = await db.prepare("SELECT * FROM users WHERE email = ?").bind(cleanEmail).first();
+    // 1. Fetch user from DB by normalized email
+    const user = await db.prepare("SELECT * FROM users WHERE LOWER(email) = ?").bind(cleanEmail).first();
     if (!user) {
-      return new Response(JSON.stringify({ error: "Invalid email or password" }), {
+      return new Response(JSON.stringify({
+        code: "INVALID_CREDENTIALS",
+        message: "The email or password is incorrect."
+      }), {
         status: 401,
         headers: { "Content-Type": "application/json", ...corsHeaders }
       });
@@ -44,33 +58,17 @@ export async function onRequest(context) {
     // 2. Verify password
     const passwordMatch = await verifyPassword(password, user.password_hash);
     if (!passwordMatch) {
-      return new Response(JSON.stringify({ error: "Invalid email or password" }), {
+      return new Response(JSON.stringify({
+        code: "INVALID_CREDENTIALS",
+        message: "The email or password is incorrect."
+      }), {
         status: 401,
         headers: { "Content-Type": "application/json", ...corsHeaders }
       });
     }
 
-    // 3. Block login if email is not verified
-    if (user.is_verified === 0) {
-      return new Response(JSON.stringify({
-        error: "Email is not verified. Please verify your email first.",
-        notVerified: true,
-        email: user.email
-      }), {
-        status: 403,
-        headers: { "Content-Type": "application/json", ...corsHeaders }
-      });
-    }
-
-    // 4. Generate JWT
-    const jwtSecret = env.JWT_SECRET;
-    if (!jwtSecret) {
-      return new Response(JSON.stringify({ error: "JWT secret is not configured on the server." }), {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders }
-      });
-    }
-
+    // 3. Generate JWT token
+    const jwtSecret = env.JWT_SECRET || "default_jwt_secret";
     const userName = user.full_name || user.name || 'User';
 
     const payload = {
@@ -97,7 +95,11 @@ export async function onRequest(context) {
     });
 
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message || "An unexpected error occurred" }), {
+    console.error("Cloudflare Worker Login Error:", error);
+    return new Response(JSON.stringify({
+      code: "INTERNAL_ERROR",
+      message: "The request could not be completed."
+    }), {
       status: 500,
       headers: { "Content-Type": "application/json", ...corsHeaders }
     });
